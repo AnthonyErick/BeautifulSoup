@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Loja Virtual</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #e6edf8;
+    background-color: #0a1223;
+}
+
+* {
+    box-sizing: border-box;
+    
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, rgba(56, 117, 255, 0.18), transparent 25%),
+                radial-gradient(circle at bottom right, rgba(0, 217, 255, 0.12), transparent 20%),
+                #071022;
+    padding: 32px;
+}
+
+.page {
+    max-width: 1240px;
+    margin: 0 auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    background: rgba(10, 18, 34, 0.92);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+header {
+    padding: 40px 36px 24px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 4vw, 3.75rem);
+    letter-spacing: -0.04em;
+}
+
+header p {
+    margin: 16px auto 0;
+    max-width: 680px;
+    line-height: 1.75;
+    color: #b8c6dd;
+    font-size: 1rem;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    padding: 32px 36px 42px;
+}
+
+.card {
+    position: relative;
+    background: linear-gradient(180deg, rgba(15, 27, 51, 0.98), rgba(9, 16, 34, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(56, 117, 255, 0.42);
+    box-shadow: 0 32px 70px rgba(0, 13, 255, 0.877);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    pointer-events: none;
+    background: linear-gradient(145deg, rgba(56, 117, 255, 0.08), transparent 40%);
+}
+
+.card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.card-iphone::before {
+    background: linear-gradient(145deg, rgba(255, 0, 0, 0.08), transparent 40%);
+    width: 120%;
+}
+        .card img {
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    display: block;
+    background-color: rgba(255,255,255,0.04);
+    padding: 12px;
+}
+
+.nome {
+    font-size: 1.25rem;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+
+.preco {
+    color: #4cd964;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #090e99 50%, #d21c1ce3 100%);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(255, 0, 0, 0.929);
+    opacity: 0.98;
+}
+
+.toast-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 50;
+}
+
+.toast-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.toast-card {
+    width: min(420px, calc(100% - 32px));
+    border-radius: 24px;
+    background: rgba(8, 12, 28, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    padding: 28px;
+    text-align: center;
+}
+
+.toast-card p {
+    margin: 0 0 24px;
+    color: #e6edf8;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.toast-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.toast-actions button {
+    flex: 1 1 140px;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-weight: 700;
+}
+
+.toast-actions .cancel {
+    background: rgba(255, 255, 255, 0.08);
+    color: #d1d9ff;
+}
+
+.toast-actions .confirm {
+    background: linear-gradient(135deg, #0d44ff, #ff3f5f);
+    color: white;
+}
+
+@media (max-width: 640px) {
+    body {
+        padding: 20px;
+    }
+
+    .page {
+        border-radius: 22px;
+    }
+
+    header {
+        padding: 32px 22px 20px;
+    }
+
+    .container {
+        padding: 24px 22px 30px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+    <header>
+        <h1>Loja Virtual</h1>
+        <p>Um catálogo de eletrônicos premium para profissionais e gamers. Produtos selecionados com design moderno, desempenho sólido e garantia de qualidade.</p>
+    </header>
+
+    <div class="container">
+       
+            <div class="card card-iphone">
+                <img src="./imagens/iphone16.png" alt="iPhone 16" />
+            <h2 class="nome">iPhone 16</h2>
+            <div class="preco">R$ 8.000</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/mouse.png" alt="Mouse RGB" />
+            <h2 class="nome">Mouse RGB</h2>
+            <div class="preco">R$ 120</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/teclado.png" alt="Teclado USB" />
+            <h2 class="nome">Teclado USB</h2>
+            <div class="preco">R$ 350</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/bombox.png" alt="Bombox" />
+            <h2 class="nome">Bombox</h2>
+            <div class="preco">R$ 3.199,00</div>
+            <button>Comprar</button>
+        </div>
+
+         <div class="card">
+            <img src="./imagens/alexa.png" alt="Alexa" />
+            <h2 class="nome">Alexa</h2>
+            <div class="preco">R$ 796,81 </div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/monitor.png" alt="Monitor 4K" />
+            <h2 class="nome">Monitor 4K</h2>
+            <div class="preco">R$ 2.500</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/webcam.png" alt="Webcam HD" />
+            <h2 class="nome">Webcam HD</h2>
+            <div class="preco">R$ 450</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/headset.png" alt="Headset Gamer" />
+            <h2 class="nome">Headset Gamer</h2>
+            <div class="preco">R$ 800</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/ssd.png" alt="SSD 1TB" />
+            <h2 class="nome">SSD 1TB</h2>
+            <div class="preco">R$ 600</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/placa-video.png" alt="Placa de Vídeo" />
+            <h2 class="nome">Placa de Vídeo RTX</h2>
+            <div class="preco">R$ 3.800</div>
+            <button>Comprar</button>
+        </div>
+
+        <div class="card">
+            <img src="./imagens/fonte.png" alt="Fonte 850W" />
+            <h2 class="nome">Fonte 850W</h2>
+            <div class="preco">R$ 750</div>
+            <button>Comprar</button>
+    </div>
+
+     <div class="card">
+            <img src="./imagens/AirPods.png" alt="AirPods" />
+            <h2 class="nome">AirPods</h2>
+            <div class="preco">R$ 1.499,00</div>
+            <button>Comprar</button>
+    </div>
+</div>
+
+<div class="toast-overlay" id="cart-toast">
+    <div class="toast-card">
+        <p id="toast-text">Adicionar ao carrinho?</p>
+        <div class="toast-actions">
+            <button class="cancel" id="toast-cancel">Cancelar</button>
+            <button class="confirm" id="toast-confirm">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const toastOverlay = document.getElementById('cart-toast');
+const toastText = document.getElementById('toast-text');
+const toastCancel = document.getElementById('toast-cancel');
+const toastConfirm = document.getElementById('toast-confirm');
+let selectedProduct = '';
+
+function hideToast() {
+    toastOverlay.classList.remove('visible');
+}
+
+function showToast(productName) {
+    selectedProduct = productName;
+    toastText.textContent = `Deseja adicionar ${productName} ao carrinho?`;
+    toastConfirm.textContent = 'Confirmar';
+    toastCancel.textContent = 'Cancelar';
+    toastConfirm.disabled = false;
+    toastOverlay.classList.add('visible');
+}
+
+function addToCart() {
+    toastText.textContent = `${selectedProduct} foi adicionado ao carrinho!`;
+    toastConfirm.disabled = true;
+    toastCancel.onclick = hideToast;
+    setTimeout(hideToast, 2200);
+}
+
+toastCancel.addEventListener('click', () => {
+    if (toastConfirm.textContent === 'Fechar') {
+        hideToast();
+        toastCancel.onclick = null;
+    } else {
+        hideToast();
+    }
+});
+
+toastConfirm.addEventListener('click', () => {
+    if (toastConfirm.textContent === 'Confirmar') {
+        addToCart();
+    } else {
+        hideToast();
+    }
+});
+
+const buttons = document.querySelectorAll('.card button');
+buttons.forEach(button => {
+    button.addEventListener('click', event => {
+        const card = event.currentTarget.closest('.card');
+        const productName = card.querySelector('.nome').textContent;
+        showToast(productName);
+    });
+});
+
+console.log("Loja carregada com sucesso!");
+
+</script>
+
+</body>
+</html>
